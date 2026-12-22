@@ -1,2 +1,1 @@
-export const BaseUrl =
-  "https://memories-backend-production-93fa.up.railway.app";
+export const BaseUrl = "https://memories-s2nf.onrender.com";
