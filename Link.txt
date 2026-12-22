@@ -1,4 +1,4 @@
-https://splendorous-duckanoo-2c98c8.netlify.app/
+ 
 
 Backend: https://memories-s2nf.onrender.com
- 		 
+Frontend: memories69.netlify.app
