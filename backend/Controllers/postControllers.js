@@ -1,24 +1,22 @@
 import Post from "../Models/postModels.js";
 import User from "../Models/userModels.js";
 import mongoose from "mongoose";
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
+import cloudinary from "cloudinary";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadDir = path.resolve(__dirname, "../uploads");
-
-const removeUploadedFile = async (filename) => {
-  if (!filename) return;
+// Delete image from Cloudinary
+const removeCloudinaryImage = async (publicId) => {
+  if (!publicId) return;
 
   try {
-    await fs.unlink(path.join(uploadDir, path.basename(filename)));
+    await cloudinary.v2.uploader.destroy(publicId, {
+      resource_type: "image",
+    });
   } catch (error) {
-    console.warn("Image cleanup failed:", error.message);
+    console.error("Cloudinary image deletion failed:", error.message);
   }
 };
 
+// Parse tags
 const parseTags = (value) => {
   if (!value) return [];
 
@@ -51,7 +49,7 @@ const createPost = async (req, res) => {
     const message = String(req.body.message || "").trim();
 
     if (!title) {
-      await removeUploadedFile(req.file?.filename);
+      await removeCloudinaryImage(req.file?.filename);
 
       return res.status(400).json({
         message: "Post title is required",
@@ -61,14 +59,15 @@ const createPost = async (req, res) => {
     const user = await User.findById(req.user.id);
 
     if (!user) {
-      await removeUploadedFile(req.file?.filename);
+      await removeCloudinaryImage(req.file?.filename);
 
       return res.status(404).json({
         message: "User not found",
       });
     }
 
-    const coverImageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+    const coverImageUrl = req.file?.path || null;
+    const coverImagePublicId = req.file?.filename || null;
 
     const post = await Post.create({
       title,
@@ -77,6 +76,7 @@ const createPost = async (req, res) => {
       creatorId: user._id,
       tags: parseTags(req.body.tags || req.body["tags[]"]),
       coverImageUrl,
+      coverImagePublicId,
     });
 
     return res.status(201).json({
@@ -85,7 +85,7 @@ const createPost = async (req, res) => {
       post,
     });
   } catch (error) {
-    await removeUploadedFile(req.file?.filename);
+    await removeCloudinaryImage(req.file?.filename);
 
     console.error("Create post error:", error);
 
@@ -171,14 +171,12 @@ const deletePost = async (req, res) => {
       });
     }
 
-    const imageFilename = post.coverImageUrl
-      ? path.basename(post.coverImageUrl)
-      : null;
+    const imagePublicId = post.coverImagePublicId;
 
     await post.deleteOne();
 
-    if (imageFilename) {
-      await removeUploadedFile(imageFilename);
+    if (imagePublicId) {
+      await removeCloudinaryImage(imagePublicId);
     }
 
     return res.json({

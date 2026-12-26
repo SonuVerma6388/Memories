@@ -36,6 +36,12 @@ const postSchema = new mongoose.Schema(
       default: null,
     },
 
+    // Cloudinary public ID for image deletion
+    coverImagePublicId: {
+      type: String,
+      default: null,
+    },
+
     likes: {
       type: Number,
       default: 0,

@@ -1,13 +1,7 @@
 import User from "../Models/userModels.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadDir = path.resolve(__dirname, "../uploads");
+import cloudinary from "cloudinary";
 
 const createToken = (user) => {
   if (!process.env.JWT_SECRET) {
@@ -19,16 +13,20 @@ const createToken = (user) => {
   });
 };
 
-const removeUploadedFile = async (file) => {
-  if (!file) return;
+// Delete image from Cloudinary
+const removeCloudinaryImage = async (publicId) => {
+  if (!publicId) return;
 
   try {
-    await fs.unlink(path.join(uploadDir, path.basename(file.filename)));
+    await cloudinary.v2.uploader.destroy(publicId, {
+      resource_type: "image",
+    });
   } catch (error) {
-    console.warn("Could not remove uploaded file:", error.message);
+    console.error("Cloudinary image deletion failed:", error.message);
   }
 };
 
+// REGISTER
 const register = async (req, res) => {
   try {
     const name = String(req.body.name || "").trim();
@@ -38,14 +36,16 @@ const register = async (req, res) => {
     const password = req.body.password;
 
     if (!name || !email || !password) {
-      await removeUploadedFile(req.file);
+      await removeCloudinaryImage(req.file?.filename);
+
       return res.status(400).json({
         message: "Name, email and password are required",
       });
     }
 
     if (typeof password !== "string" || password.length < 6) {
-      await removeUploadedFile(req.file);
+      await removeCloudinaryImage(req.file?.filename);
+
       return res.status(400).json({
         message: "Password must contain at least 6 characters",
       });
@@ -54,7 +54,8 @@ const register = async (req, res) => {
     const existing = await User.findOne({ email });
 
     if (existing) {
-      await removeUploadedFile(req.file);
+      await removeCloudinaryImage(req.file?.filename);
+
       return res.status(409).json({
         message: "Email already exists",
       });
@@ -66,7 +67,7 @@ const register = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      profileImage: req.file ? `/uploads/${req.file.filename}` : null,
+      profileImage: req.file?.path || null,
     });
 
     const token = createToken(user);
@@ -83,7 +84,8 @@ const register = async (req, res) => {
       },
     });
   } catch (error) {
-    await removeUploadedFile(req.file);
+    await removeCloudinaryImage(req.file?.filename);
+
     console.error("Register error:", error);
 
     if (error.code === 11000) {
@@ -98,6 +100,7 @@ const register = async (req, res) => {
   }
 };
 
+// LOGIN
 const login = async (req, res) => {
   try {
     const email = String(req.body.email || "")
@@ -149,6 +152,7 @@ const login = async (req, res) => {
   }
 };
 
+// GET CURRENT USER
 const me = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select(
