@@ -3,10 +3,16 @@ import userController from "../Controllers/userController.js";
 import { upload } from "../utils/multer.js";
 import { protect } from "../middleware/authMiddleware.js";
 
-const route = express.Router();
+const router = express.Router();
 
-route.post("/register", upload.single("profileImage"), userController.register);
-route.post("/login", userController.login);
-route.get("/me", protect, userController.me);
+router.post(
+  "/register",
+  upload.single("profileImage"),
+  userController.register,
+);
 
-export default route;
+router.post("/login", userController.login);
+
+router.get("/me", protect, userController.me);
+
+export default router;

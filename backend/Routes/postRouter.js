@@ -9,11 +9,15 @@ router.post(
   "/createPost",
   protect,
   upload.single("coverImage"),
-  postController.createPost
+  postController.createPost,
 );
+
 router.get("/", postController.getPosts);
+
 router.get("/:id", postController.getPost);
+
 router.post("/:id/like", protect, postController.likePost);
+
 router.delete("/:id/delete", protect, postController.deletePost);
 
 export default router;

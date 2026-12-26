@@ -2,22 +2,56 @@ import mongoose from "mongoose";
 
 const postSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-    message: { type: String, default: "" },
-    creator: { type: String, required: true },
-    creatorId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    title: {
+      type: String,
+      required: [true, "Post title is required"],
+      trim: true,
+    },
 
-    tags: { type: [String], default: [] },
+    message: {
+      type: String,
+      default: "",
+      trim: true,
+    },
 
-    coverImageUrl: { type: String, default: null },
+    creator: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-    // NEW FIELD
-    likes: { type: Number, default: 0 },
+    creatorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
 
-    // If you want per-user likes:
-    likedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    tags: {
+      type: [String],
+      default: [],
+    },
+
+    coverImageUrl: {
+      type: String,
+      default: null,
+    },
+
+    likes: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    likedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model("Post", postSchema);
+const Post = mongoose.model("Post", postSchema);
+
+export default Post;

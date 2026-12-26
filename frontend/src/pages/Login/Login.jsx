@@ -9,7 +9,7 @@ function Login() {
   });
 
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("error"); // "error" | "success"
+  const [messageType, setMessageType] = useState("error");
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
@@ -17,10 +17,12 @@ function Login() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
+
     setMessage("");
   };
 
@@ -28,7 +30,7 @@ function Login() {
     e.preventDefault();
     setMessage("");
 
-    if (!form.email || !form.password) {
+    if (!form.email.trim() || !form.password) {
       setMessageType("error");
       setMessage("Please enter email and password.");
       return;
@@ -36,86 +38,82 @@ function Login() {
 
     setLoading(true);
 
-    const result = await login(form.email, form.password);
-    setLoading(false);
+    try {
+      const result = await login(form.email.trim(), form.password);
 
-    if (!result.success) {
-      setMessageType("error");
-      setMessage(result.message);
-      return;
-    }
+      if (!result.success) {
+        setMessageType("error");
+        setMessage(result.message);
+        return;
+      }
 
-    setMessageType("success");
-    setMessage(result.message || "Login successful! 🎉");
-
-    // redirect to home page
-    setTimeout(() => {
       navigate("/");
-    }, 400);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="h-[calc(100vh-10px)] flex justify-center items-center">
-      <div className="w-full max-w-sm mx-auto bg-white shadow-md rounded px-8 pb-8 mb-4">
+    <div className="min-h-[calc(100vh-10px)] flex justify-center items-center px-4">
+      <div className="w-full max-w-sm mx-auto bg-white shadow-md rounded px-8 py-8">
         <h2 className="text-xl font-semibold mb-4">Login</h2>
 
         <form onSubmit={handleSubmit}>
-          {/* Email */}
           <div className="mb-4">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Email
             </label>
+
             <input
               value={form.email}
               onChange={handleChange}
               type="email"
               name="email"
+              autoComplete="email"
+              required
               placeholder="Enter your email"
-              className="shadow appearance-none rounded w-full py-2 px-3 leading-tight focus:outline-none focus:shadow"
+              className="shadow rounded w-full py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
 
-          {/* Password */}
           <div className="mb-4">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Password
             </label>
+
             <input
               value={form.password}
               onChange={handleChange}
               type="password"
               name="password"
+              autoComplete="current-password"
+              required
               placeholder="Enter your password"
-              className="shadow appearance-none rounded w-full py-2 px-3 leading-tight focus:outline-none focus:shadow"
+              className="shadow rounded w-full py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
 
-          {/* Message */}
           {message && (
             <p
-              className={`text-xs italic mb-3 ${
+              className={`text-xs mb-3 ${
                 messageType === "error" ? "text-red-500" : "text-green-600"
               }`}>
               {message}
             </p>
           )}
 
-          {/* Button */}
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded ${
-                loading ? "opacity-60 cursor-not-allowed" : ""
-              }`}>
-              {loading ? "Logging in..." : "Login"}
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded ${
+              loading ? "opacity-60 cursor-not-allowed" : ""
+            }`}>
+            {loading ? "Logging in..." : "Login"}
+          </button>
         </form>
 
-        {/* Signup Link */}
-        <p className="align-baseline font-medium mt-4 text-sm">
-          Don&apos;t have an Account?{" "}
+        <p className="mt-4 text-sm">
+          Don&apos;t have an account?{" "}
           <Link
             to="/register"
             className="text-blue-600 hover:text-blue-800 font-bold">
@@ -123,15 +121,7 @@ function Login() {
           </Link>
         </p>
 
-        <div className="mt-4">
-          <button className="w-full flex flex-wrap gap-1 items-center justify-center bg-black hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none">
-            Sign in with Google
-          </button>
-        </div>
-
-        <p className="mt-5 text-center text-gray-500 text-xs">
-          ©2025 Memories . SONU VERMA
-        </p>
+        <p className="mt-5 text-center text-gray-500 text-xs">©2026 Memories</p>
       </div>
     </div>
   );

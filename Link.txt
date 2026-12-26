@@ -1,4 +1,4 @@
  
 
 Backend: https://memories-s2nf.onrender.com
-Frontend: memories69.netlify.app
+Frontend: https://memories69.netlify.app
